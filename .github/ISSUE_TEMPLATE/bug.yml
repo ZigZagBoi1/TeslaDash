@@ -1,0 +1,26 @@
+name: Something isn't working
+description: Tell me what you have and what happened
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't post your VIN, Wi-Fi password, or location.** `install-log.txt` is on the SD card in the `dash` folder.
+  - type: input
+    id: car
+    attributes: {label: Car, placeholder: "2019 Model 3, Intel"}
+    validations: {required: true}
+  - type: input
+    id: hardware
+    attributes: {label: Pi, screen and CAN adapter, placeholder: "Pi 2, PiTFT 2.8 resistive, SH-C31A"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: TeslaDash version, placeholder: "v0.1.0"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, and what did you expect?}
+    validations: {required: true}
+  - type: textarea
+    id: log
+    attributes: {label: install-log.txt or a photo of the screen}

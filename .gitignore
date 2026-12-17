@@ -1,0 +1,16 @@
+# Personal files: logins, Wi-Fi, drive logs, recordings, the OS image
+private/
+captures/
+os/
+*.jsonl
+*.csv
+*.img
+*.img.xz
+*login*.txt
+*wifi*.txt
+
+# Made by tools
+dist/
+preview.png
+__pycache__/
+*.pyc

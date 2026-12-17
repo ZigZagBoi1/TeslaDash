@@ -1,0 +1,3 @@
+#!/bin/sh
+# Raspberry Pi OS runs this once, on the first start of a freshly written card.
+sh /boot/firmware/dash/install.sh > /boot/firmware/dash/install-log.txt 2>&1

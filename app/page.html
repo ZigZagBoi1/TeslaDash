@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>TeslaDash</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#eee;font-family:-apple-system,Helvetica,Arial,sans-serif;overflow:hidden}
+#w{display:flex;flex-direction:column;height:100%;justify-content:space-between;padding:4vh 5vw;box-sizing:border-box}
+.row{display:flex;justify-content:space-between;align-items:center}
+#gear span{font-size:7vmin;font-weight:700;color:#555;margin:0 2vmin}#gear span.on{color:#fff}
+.arr{font-size:10vmin;color:#2c6;visibility:hidden}.arr.on{visibility:visible;animation:b .8s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+#mid{text-align:center}#spd{font-size:42vmin;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#unit{font-size:5vmin;color:#888}
+#bar{height:1.2vmin;background:#222;position:relative;margin:2vh 10vw}#fill{position:absolute;top:0;bottom:0;left:50%}
+.s{font-size:6vmin}.d{color:#888}#warn{color:#e44;text-align:center;font-size:5vmin;height:6vmin}
+#top{min-height:9vmin}#clock{font-size:5vmin;color:#888;font-variant-numeric:tabular-nums}
+#sl{display:none;background:#fff;color:#000;border:0.6vmin solid #000;border-radius:2vmin;padding:0.4vmin 2vmin;font-size:5vmin;font-weight:700}
+#whl{width:9vmin;height:9vmin;visibility:hidden}
+</style></head><body><div id="w">
+<div class="row" id="top"><div id="clock"></div><div class="row" style="gap:3vw"><div id="sl">--</div>
+<svg id="whl" viewBox="-50 -50 100 100" fill="none" stroke="#777" stroke-width="9"><circle r="42"/><circle r="11" fill="#777" stroke="none"/><g id="spokes"><line x1="0" y1="0" x2="0" y2="38"/><line x1="0" y1="0" x2="38" y2="0"/><line x1="0" y1="0" x2="-38" y2="0"/></g></svg></div></div>
+<div class="row"><div class="arr" id="L">&#9664;</div><div id="gear"><span>P</span><span>R</span><span>N</span><span>D</span></div><div class="arr" id="R">&#9654;</div></div>
+<div id="mid"><div id="spd">--</div><div id="unit">km/h</div></div>
+<div><div id="bar"><div id="fill"></div></div>
+<div class="row"><div class="s" id="soc">--%</div><div class="s d" id="kw">-- kW</div><div class="s d" id="rng">-- km</div></div>
+<div id="warn">connecting…</div></div></div>
+<script>
+const $=id=>document.getElementById(id),G=[...document.querySelectorAll('#gear span')];
+let wl;try{navigator.wakeLock.request('screen').then(l=>wl=l)}catch(e){}
+function go(){const es=new EventSource('/events');
+es.onmessage=e=>{const s=JSON.parse(e.data),ok=s.age<1;
+ const v=s.ui_speed??s.speed_kph;$('spd').textContent=ok&&v!=null?Math.max(0,Math.round(v)):'--';
+ G.forEach(g=>g.className=g.textContent==s.gear?'on':'');
+ $('L').className='arr'+(s.left||s.ap_blink=='L'?' on':'');$('R').className='arr'+(s.right||s.ap_blink=='R'?' on':'');
+ $('unit').textContent=s.car_kmh===false?'mph':'km/h';
+ if(s.soc!=null)$('soc').textContent=Math.round(s.soc)+'%';
+ if(s.range_km!=null)$('rng').textContent=(s.car_kmh===false?Math.round(s.range_km/1.609344)+' mi':Math.round(s.range_km)+' km');
+ if(s.power_kw!=null){const k=s.power_kw,f=Math.max(-1,Math.min(1,k/(k<0?60:150)));$('kw').textContent=(k>0?'+':'')+Math.round(k)+' kW';
+  const el=$('fill');el.style.background=k<0?'#2c6':'#3e6ae1';el.style.width=Math.abs(f)*50+'%';el.style.left=f<0?(50+f*50)+'%':'50%'}
+ $('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ if(ok&&s.speed_limit){$('sl').style.display='block';$('sl').textContent=s.speed_limit}else $('sl').style.display='none';
+ const ap=ok?s.ap:null,eng=[3,4,5,6].includes(ap);
+ $('whl').style.visibility=(eng||ap==2)?'visible':'hidden';
+ $('whl').style.stroke=eng?'#3e6ae1':'#777';$('whl').querySelector('circle+circle').setAttribute('fill',eng?'#3e6ae1':'#777');
+ $('spokes').setAttribute('transform','rotate('+(ok?(s.steer||0):0)+')');
+ $('warn').textContent=ok?'':'no CAN data';};
+es.onerror=()=>{$('warn').textContent='reconnecting…';es.close();setTimeout(go,1000)}}
+go();
+</script></body></html>

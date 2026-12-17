@@ -1,0 +1,16 @@
+TeslaDash, quick start
+===================
+
+1. Write "Raspberry Pi OS Lite (32-bit)" to your SD card with Raspberry Pi Imager.
+   When it asks, set a username, a password and your Wi-Fi.
+2. Take the card out and put it back in. A drive called "bootfs" shows up.
+3. Open the folder "copy-to-sd-card" from this zip and copy EVERYTHING INSIDE IT
+   onto that drive. Say yes if it asks to replace a file.
+4. On the card, open dash/settings.conf and set "screen=" to your screen.
+5. Eject the card, put it in the Pi, plug in the screen and the CAN adapter, power it on.
+   The first start takes a few minutes. After that it starts by itself.
+
+Nothing on the screen after 10 minutes? Put the card back in your computer and read
+dash/install-log.txt, then see docs/INSTALL.md on the GitHub page.
+
+TeslaDash only listens to the car until you turn the buttons on. Read docs/SAFETY.md first.
