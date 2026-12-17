@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.0-beta.3
+
+- Recording mode: save every message on the bus and mark what you press. See docs/RECORDING.md.
+- The phone key's messages are left out of the drive log too.
+
 ## 0.1.0-beta.2
 
 - New Autopilot page with free lanes, blind spots and the next motorway exit. It stays on until you swipe away.

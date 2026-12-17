@@ -296,6 +296,33 @@ def render_info(cv, s, p, now):
         if low: cv.text(low[0], x + bw / 2, y + bh * 0.80, max(1, ts), (170, 170, 170), "c")
 
 
+def render_record(cv, s, p, now):
+    """Recording mode: one big START / STOP button and one to mark what you are about to press."""
+    W, H = cv.w, cv.h
+    u = max(1, int(min(W / 320, H / 240)))
+    fit = lambda txt, w, top: _fit(txt, w, top * u)
+    cv.rect(0, 0, W, H, BLACK)
+    cv.text("RECORD", W / 2, H * 0.03, 3 * u, WHITE, "c")
+    n = len(ui.PAGES)
+    for i in range(n):
+        cv.rect(W / 2 + (i - (n - 1) / 2) * 14 * u - 3 * u, H - 8 * u, 6 * u, 6 * u, WHITE if i == p else DIM)
+    r = ui.REC
+    on = r is not None and r.on
+    if r is None: info = "not available"
+    elif on: info = "%d:%02d  %d MESSAGES" % (r.seconds() // 60, r.seconds() % 60, r.frames)
+    else: info = r.msg or "SAVES ALL CAR MESSAGES"
+    cv.text(info, W / 2, H * 0.48, fit(info, W * 0.92, 2), WHITE if on else (170, 170, 170), "c")
+    for name, x, y, w, h in ui.buttons(p, W, H):
+        if name == "record": txt, c = ("STOP", RED) if on else ("START", BLUE)
+        else: txt, c = ("MARK" if not on or not r.marks else "MARK %d" % r.marks), ((150, 80, 0) if on else BTN)
+        cv.rect(x, y, w, h, c)
+        sc = fit(txt, w * 0.8, 4)
+        cv.text(txt, x + w / 2, y + h * (0.5 if name == "record" else 0.38) - 3.5 * sc, sc, WHITE if on or name == "record" else DIM, "c")
+        if name == "mark":
+            hint = "TAP JUST BEFORE EACH ACTION"
+            cv.text(hint, x + w / 2, y + h * 0.78, fit(hint, w * 0.95, 1), (220, 220, 220) if on else DIM, "c")
+
+
 TIRES = (("fl", "FRONT L"), ("fr", "FRONT R"), ("rl", "REAR L"), ("rr", "REAR R"))
 
 
@@ -383,7 +410,8 @@ def render(cv, s, now):
     ui.CAR = s                                           # the swipe pages need to know the car's units
     p = ui.page()
     if p:
-        draw = render_autopilot if ui.PAGES[p] == "AUTOPILOT" else render_info if ui.PAGES[p] in ui.INFO else render_page
+        draw = {"AUTOPILOT": render_autopilot, "RECORD": render_record}.get(ui.PAGES[p]) or (
+            render_info if ui.PAGES[p] in ui.INFO else render_page)
         return draw(cv, s, p, now)
     L = Layout(W, H); k = L.k
     S = max(1, int(2 * k))                               # text size of the small lines
@@ -426,6 +454,7 @@ def render(cv, s, now):
     near = parking(s) if fresh else None
     if near and not any(c == RED for _, c in warn): warn = [near]
     if not warn and g == "P" and s.get("saved"): warn = [("SAFE TO UNPLUG", GREEN)]   # log saved, card locked
+    if not warn and s.get("recording"): warn = [("RECORDING", ORANGE)]
     txt, c = warn[int(now / 2) % len(warn)] if warn else ("km/h" if settings.metric(s) else "mph", DIM)
     x, y = L.at("line", "middle", "middle", 0, 178)
     cv.text(txt, x, y, S, c, "c")
@@ -577,7 +606,7 @@ def run(st, lock, fbn, fps=12):
         while True:
             t = time.monotonic()
             with lock: s = dict(st)
-            dark = sleeper.update(s, t, ui.state["t"])
+            dark = sleeper.update(s, t, ui.state["t"]) and not s.get("recording")
             ui.CAR = dict(s, asleep=dark)
             if dark != bool(s.get("asleep")):
                 with lock: st["asleep"] = dark

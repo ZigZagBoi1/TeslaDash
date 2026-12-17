@@ -43,6 +43,7 @@ warning, leave TeslaDash unplugged and have it looked at.
 
 ## Privacy
 
-- Drive logs stay on the SD card. GPS position, VIN and the battery serial number are never written.
+- Drive logs stay on the SD card. GPS position, VIN, the battery serial number and the phone key's
+  messages are never written. The same goes for [recordings](RECORDING.md).
 - The phone page has no password. Anyone on the same Wi-Fi as the Pi can open it and download the logs.
   Use `log=off` if you don't want logs.

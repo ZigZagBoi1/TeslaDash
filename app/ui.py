@@ -3,12 +3,13 @@ Page 0 is the dashboard; swipe right-to-left to go forward, left-to-right to go 
 Buttons are defined once here and used for both drawing and taps."""
 import threading, time
 
-PAGES = ["DASH", "CLIMATE", "FAN", "AIR", "FRONT SEATS", "REAR SEATS", "CAR", "TRIP", "TIRES", "HEALTH", "AUTOPILOT"]
+PAGES = ["DASH", "CLIMATE", "FAN", "AIR", "FRONT SEATS", "REAR SEATS", "CAR", "TRIP", "TIRES", "HEALTH", "RECORD", "AUTOPILOT"]
 INFO = ("TRIP", "TIRES", "HEALTH")         # read-only pages; one swipe back from the dashboard
 STAYS = ("AUTOPILOT",)             # made for driving and shows the speed, so it stays until you swipe
 IDLE_BACK = 12.0                 # seconds without a touch before returning to the dashboard
 CAR = {}                         # latest car values, set by the screen loop (for units)
 CTRL = None                      # control.Controller, set by server.py when controls are available
+REC = None                       # recorder.Recorder, set by server.py
 state = {"page": 0, "t": 0.0}
 WAKE = threading.Event()         # set on every touch so the screen redraws at once
 
@@ -34,7 +35,8 @@ def dozing(): return bool(CAR.get("asleep"))
 
 
 def page():
-    if state["page"] and PAGES[state["page"]] not in STAYS and time.monotonic() - state["t"] > (60 if PAGES[state["page"]] in INFO else IDLE_BACK):
+    stays = PAGES[state["page"]] in STAYS or (PAGES[state["page"]] == "RECORD" and REC is not None and REC.on)
+    if state["page"] and not stays and time.monotonic() - state["t"] > (60 if PAGES[state["page"]] in INFO else IDLE_BACK):
         state["page"] = 0
     return state["page"]
 
@@ -63,6 +65,8 @@ def _grid(names, W, H, cols, rows, top=0.16, bottom=0.92):
 
 def buttons(p, W, H):
     """(name, x, y, w, h) in screen pixels."""
+    if PAGES[p] == "RECORD":
+        return _grid(["record"], W, H, 1, 1, top=0.16, bottom=0.42) + _grid(["mark"], W, H, 1, 1, top=0.60)
     g = W * 0.025
     if p in (1, 2):                                   # big - and + down the sides, value in the middle
         side = W * 0.27
@@ -90,6 +94,9 @@ def tap(x, y, W, H):
 
 
 def press(name):
+    if name in ("record", "mark"):
+        if REC is not None: REC.toggle() if name == "record" else REC.mark()
+        return
     c = CTRL
     if c is None: return
     if name in ("temp-", "temp+"):

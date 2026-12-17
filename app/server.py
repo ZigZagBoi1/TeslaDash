@@ -44,7 +44,7 @@ class H(BaseHTTPRequestHandler):
     def logs(self):
         import logger, os
         name = self.path[len("/logs"):].strip("/")
-        if name and "/" not in name and name.endswith(".jsonl") and os.path.exists(os.path.join(logger.DIR, name)):
+        if name and "/" not in name and name.endswith((".jsonl", ".tdr")) and os.path.exists(os.path.join(logger.DIR, name)):
             p = os.path.join(logger.DIR, name)
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
@@ -56,7 +56,7 @@ class H(BaseHTTPRequestHandler):
                     if not b: break
                     self.wfile.write(b)
             return
-        try: fs = sorted((f for f in os.listdir(logger.DIR) if f.endswith(".jsonl")), reverse=True)
+        try: fs = sorted((f for f in os.listdir(logger.DIR) if f.endswith((".jsonl", ".tdr"))), reverse=True)
         except OSError: fs = []
         rows = "".join('<li><a href="/logs/%s">%s</a> %.1f MB</li>' % (f, f, os.path.getsize(os.path.join(logger.DIR, f)) / 1e6) for f in fs)
         body = ('<html><body style="font:18px sans-serif;background:#000;color:#ddd">'
@@ -93,7 +93,8 @@ def main():
         def controls():                         # extras start after the dashboard is already up
             time.sleep(3)
             try:
-                import control, touch, ui
+                import control, recorder, touch, ui
+                ui.REC = recorder.Recorder(st, lock, a.iface)
                 ui.CTRL = control.Controller(st, lock, a.iface)
                 n = None
                 while n is None:

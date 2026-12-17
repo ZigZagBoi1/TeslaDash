@@ -6,7 +6,7 @@ Thanks for even opening this file. Anything helps: telling me your screen works,
 
 - Try another screen or another Model 3 or Y and [tell me how it went](../../issues).
 - Share a printable case or mount.
-- Find out what an unknown signal means.
+- Find out what an unknown signal means, with [recording mode](docs/RECORDING.md).
 
 ## The code
 
@@ -20,7 +20,7 @@ Plain Python, standard library only, so there's nothing to install. It has to st
 | `app/fbdash.py` | draws the screen |
 | `app/ui.py` | the swipe pages and buttons |
 | `app/control.py` | sends button presses to the car |
-| `app/touch.py`, `power.py`, `logger.py`, `settings.py` | touch, sleep, drive log, settings |
+| `app/touch.py`, `power.py`, `logger.py`, `recorder.py`, `settings.py` | touch, sleep, drive log, recording mode, settings |
 
 ## Add a value to the screen
 

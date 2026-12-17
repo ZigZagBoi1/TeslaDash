@@ -124,7 +124,8 @@ unplug mine when I leave.
 
 I would love to see what you build: bigger screens, a rear screen, other cars, new pages. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md). Every signal I found is written down in
-[docs/CAN-SIGNALS.md](docs/CAN-SIGNALS.md).
+[docs/CAN-SIGNALS.md](docs/CAN-SIGNALS.md), and the RECORD page helps you
+[find new ones](docs/RECORDING.md).
 
 If you want to throw me a dime or two so I can fix my car,
 [here's my PayPal](https://www.paypal.me/SalwanStudios). Awesome if you do, and no worries if you don't.

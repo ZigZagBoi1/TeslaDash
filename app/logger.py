@@ -10,14 +10,16 @@ while parked. st["saved"] tells the screen that unplugging is safe.
 Only logs while the car is sending data. New file every 10 minutes, oldest deleted past MAX_MB.
 Download: http://<pi>/logs on the phone, or python tools/pull_logs.py from the PC.
 """
-import json, os, socket, struct, subprocess, time
+import json, os, shutil, socket, struct, subprocess, threading, time
 
 DIR = "/boot/firmware/logs"
 MAX_MB = 300
 CHUNK_S = 600
 SAMPLE_EVERY, SAMPLE_S = 60, 2.0
 SAVE_S = 120
-PRIVATE = (0x309, 0x405, 0x72A)   # GPS position, VIN, battery serial number: never written to a log
+# Never written to the card: GPS position, VIN, battery serial number, and the phone key's messages
+PRIVATE = (0x309, 0x405, 0x72A, 0x1D9, 0x1DA, 0x482)
+CARD = threading.Lock()           # one writer at a time: the drive log or recorder.py
 
 
 def _mount(mode):
@@ -26,17 +28,27 @@ def _mount(mode):
 
 
 def _save(name, lines):
-    """Append lines to one log file with the card writable only for that moment."""
-    _mount("rw")
-    try:
-        os.makedirs(DIR, exist_ok=True)
-        _trim()
-        with open(os.path.join(DIR, name + ".jsonl"), "a") as f:
-            f.write("".join(lines)); f.flush(); os.fsync(f.fileno())
-    finally:
-        os.sync()
-        ro = _mount("ro")
-    return ro
+    """Append lines to one log file."""
+    return append(name + ".jsonl", "".join(lines).encode())
+
+
+def append(name, data):
+    """Add bytes to a file in logs/ with the card writable only for that moment."""
+    with CARD:
+        _mount("rw")
+        try:
+            os.makedirs(DIR, exist_ok=True)
+            _trim()
+            with open(os.path.join(DIR, name), "ab") as f:
+                f.write(data); f.flush(); os.fsync(f.fileno())
+        finally:
+            os.sync()
+            ro = _mount("ro")
+        return ro
+
+
+def free_mb():
+    return shutil.disk_usage(os.path.dirname(DIR)).free / 1e6
 
 
 def _trim():
@@ -77,7 +89,7 @@ def run(st, lock, iface="can0"):
             s = dict(st)
         now = time.monotonic()
         live = now - s.pop("t", -99) < 3
-        s.pop("saved", None); s.pop("asleep", None)
+        s.pop("saved", None); s.pop("asleep", None); s.pop("recording", None)
         parked = live and s.get("gear") not in ("R", "N", "D")      # parked or switched off
         ended = (parked and not was_parked) or (not live and bool(buf) and not was_parked)
         if live and not was_parked or parked and not was_parked:
@@ -100,10 +112,10 @@ def run(st, lock, iface="can0"):
                 ok = _save(name or "boot-%d" % int(time.time()), buf)
                 buf = []; last_save = now
                 if now - opened > CHUNK_S: name = None
-                with lock: st["saved"] = ok
+                with lock: st["saved"] = ok and not st.get("recording")
             except Exception as e:
                 print("logger:", e, flush=True); retry = now + 10
                 buf = buf[-3600:]
         elif not buf and parked:
-            with lock: st["saved"] = True
+            with lock: st["saved"] = not st.get("recording")
         was_parked = parked or (was_parked and not live)

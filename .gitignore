@@ -14,3 +14,4 @@ dist/
 preview.png
 __pycache__/
 *.pyc
+*.tdr
