@@ -20,7 +20,7 @@ The screen in my Model 3 died. It could be the harness, the screen or the comput
 still don't know. The car drives fine, but a Model 3 without its screen has no speedometer, and I
 wasn't going to drive around guessing my speed.
 
-So I plugged a $15 Raspberry Pi from Facebook Marketplace into the car and got the speed back. Then
+So I plugged a $15 Raspberry Pi with a little screen from Facebook Marketplace into the car and got the speed back. Then
 I kept looking, and the car is telling you everything: battery, tire pressure, the speed limit, when
 somebody is in your blind spot. And you can talk back to it too, so I have my climate buttons back.
 
@@ -52,16 +52,16 @@ Swipe sideways for the other pages. They go back to the speed by themselves.
 
 | Part | What I used | What I paid |
 |---|---|---|
-| Raspberry Pi | Pi 2 Model B, used | about $15 |
-| Screen | Adafruit PiTFT 2.8 inch, resistive touch | |
+| Raspberry Pi | Pi 2 Model B, used | about $15 with the screen |
+| Screen | Adafruit PiTFT 2.8 inch, resistive touch | came with the Pi |
 | Tesla to OBD2 cable | [this one](https://www.amazon.ca/dp/B0CC4T7XL1) | $29.33 |
 | OBD2 male plug with loose wires | [uxcell 16 pin pigtail, 30 cm](https://www.amazon.ca/dp/B07MQSZMWC) | $13.49 |
 | USB to CAN adapter | [DSD TECH SH-C31A](https://www.amazon.ca/dp/B0CDGD1FSH) | $24.99 |
 | USB extension cable | the one from my Logitech mouse, any will do | |
 | microSD card, micro USB cable | whatever you have | |
 
-That's about $83 Canadian for the Pi and the three car parts, plus whatever screen you pick. The links are
-plain links, I don't earn anything from them. Look around for the Pi, people sell
+That's about $83 Canadian for everything, not counting the cables and SD card I already had. The links
+are plain links, I don't earn anything from them. Look around for the Pi, people sell
 old ones dirt cheap.
 
 Only three wires get connected, and there's nothing to cut or solder in the car:
