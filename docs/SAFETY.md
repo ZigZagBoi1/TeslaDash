@@ -30,7 +30,8 @@ The tests in `tests/test_control.py` check all of this. That is not a guarantee 
 - Mount it so it can't fall, and keep it and its cables away from the pedals, the wheel and the airbags.
 - Set things up while parked. Your eyes belong on the road.
 - The speed limit comes from the car and can be wrong.
-- The blind spot bars and warnings do not replace mirrors and looking.
+- The blind spot bars and warnings do not replace mirrors and looking. A free lane on the Autopilot page
+  does not mean it is safe to move over.
 - **Parking distance is experimental and off by default.** I found that signal by comparing it with how far the car
   rolled. It has not been checked with a tape measure, and it can miss things. Never rely on it.
 - Check that a missing speedometer or a screen in this spot is legal where you live.

@@ -78,6 +78,7 @@ def decode(arb, d, st):
         st["ap_blink"] = {1: "L", 2: "R"}.get(_u(d, 8, 3), "")
         return True
     if arb == 0x39B and len(d) >= 6:                    # DAS_status (verified on this car: 6 = FSD active)
+        st["lanes"] = _u(d, 46, 5) if len(d) >= 7 else None     # Autopilot's lane change state, see LANES in fbdash.py
         st["ap"] = _u(d, 0, 4)
         st["hands"] = _u(d, 42, 4)
         st["blind_l"], st["blind_r"] = _u(d, 4, 2) in (1, 2), _u(d, 6, 2) in (1, 2)   # car beside you
@@ -110,8 +111,11 @@ def decode(arb, d, st):
         st[f], st[r] = _u(d, 0, 4) in (1, 5), _u(d, 4, 4) in (1, 5)      # 5 = ajar
         if arb == 0x103 and len(d) >= 8: st["trunk"] = _u(d, 56, 4) in (1, 5)
         return True
-    if arb == 0x238 and len(d) >= 4:                    # road data: is a route set?
+    if arb == 0x238 and len(d) >= 5:                    # road data: is a route set, and the next motorway exit
         st["nav"] = _u(d, 29, 1) == 1
+        m = _u(d, 32, 5)                                # steps of 10 m, 30 and 31 = nothing within 300 m
+        st["exit_m"] = m * 10 if m < 30 else None
+        st["exit_side"] = "L" if _u(d, 38, 1) else "R" if _u(d, 39, 1) else None
         return True
     if arb == 0x3FD and len(d) >= 4:                    # page 2: minutes to the destination, the car's estimate
         if _u(d, 0, 3) == 2: st["nav_min"] = _u(d, 17, 7)

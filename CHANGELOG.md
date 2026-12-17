@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0-beta.2
+
+- New Autopilot page with free lanes, blind spots and the next motorway exit. It stays on until you swipe away.
+
 ## 0.1.0-beta.1
 
 First public version. The copy-to-SD-card install still needs a test on a real Pi.

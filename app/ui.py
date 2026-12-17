@@ -3,8 +3,9 @@ Page 0 is the dashboard; swipe right-to-left to go forward, left-to-right to go 
 Buttons are defined once here and used for both drawing and taps."""
 import threading, time
 
-PAGES = ["DASH", "CLIMATE", "FAN", "AIR", "FRONT SEATS", "REAR SEATS", "CAR", "TRIP", "TIRES", "HEALTH"]
+PAGES = ["DASH", "CLIMATE", "FAN", "AIR", "FRONT SEATS", "REAR SEATS", "CAR", "TRIP", "TIRES", "HEALTH", "AUTOPILOT"]
 INFO = ("TRIP", "TIRES", "HEALTH")         # read-only pages; one swipe back from the dashboard
+STAYS = ("AUTOPILOT",)             # made for driving and shows the speed, so it stays until you swipe
 IDLE_BACK = 12.0                 # seconds without a touch before returning to the dashboard
 CAR = {}                         # latest car values, set by the screen loop (for units)
 CTRL = None                      # control.Controller, set by server.py when controls are available
@@ -33,7 +34,7 @@ def dozing(): return bool(CAR.get("asleep"))
 
 
 def page():
-    if state["page"] and time.monotonic() - state["t"] > (60 if PAGES[state["page"]] in INFO else IDLE_BACK):
+    if state["page"] and PAGES[state["page"]] not in STAYS and time.monotonic() - state["t"] > (60 if PAGES[state["page"]] in INFO else IDLE_BACK):
         state["page"] = 0
     return state["page"]
 

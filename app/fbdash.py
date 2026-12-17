@@ -159,6 +159,13 @@ class Canvas:
         self.rect(x + 1 * k, y + 1 * k, 22 * k, 12 * k, BLACK)
         self.rect(x + 2 * k, y + 2 * k, max(1, 20 * k * min(100, max(0, pct)) / 100), 10 * k, c)
 
+    def car(self, cx, cy, k, c):
+        """A car from behind, 34 wide and 28 high on the grid, centred on cx, cy."""
+        for x, y, w, h, col in ((-9, -14, 18, 3, c), (-12, -11, 24, 4, c), (-9, -10, 18, 5, (40, 40, 40)), (-14, -7, 28, 4, c),
+                                (-17, -3, 34, 12, c), (-15, 9, 6, 5, (90, 90, 90)), (9, 9, 6, 5, (90, 90, 90)),
+                                (-15, -1, 7, 3, RED), (8, -1, 7, 3, RED)):
+            self.rect(cx + x * k, cy + y * k, w * k, h * k, col)
+
     def tri(self, x, y, size, left, c):
         for i in range(int(size)):
             h = (i if left else size - i) * 0.9
@@ -376,7 +383,8 @@ def render(cv, s, now):
     ui.CAR = s                                           # the swipe pages need to know the car's units
     p = ui.page()
     if p:
-        return (render_info if ui.PAGES[p] in ui.INFO else render_page)(cv, s, p, now)
+        draw = render_autopilot if ui.PAGES[p] == "AUTOPILOT" else render_info if ui.PAGES[p] in ui.INFO else render_page
+        return draw(cv, s, p, now)
     L = Layout(W, H); k = L.k
     S = max(1, int(2 * k))                               # text size of the small lines
     cv.rect(0, 0, W, H, BLACK)
@@ -445,10 +453,99 @@ def render(cv, s, now):
         x, y = L.at("range", "right", "bottom", 8, 219)
         cv.text(far(s["range_km"]), x, y, S, WHITE, "r")
 
-    if engaged and s.get("hands") in (3, 4, 5, 6, 7) and blink:   # car wants hands on the wheel
-        t = 4 * k
+    hands_on(cv, s, engaged and blink, k)
+
+
+def hands_on(cv, s, lit, k):
+    """Blue frame around the screen while the car asks for hands on the wheel."""
+    if lit and s.get("hands") in (3, 4, 5, 6, 7):
+        W, H, t = cv.w, cv.h, 4 * k
         cv.rect(0, 0, W, t, BLUE); cv.rect(0, H - t, W, t, BLUE)
         cv.rect(0, 0, t, H, BLUE); cv.rect(W - t, 0, t, H, BLUE)
+
+
+# Autopilot's lane change state: is there a lane it could move into on the left, on the right?
+# Codes that are not listed (1 no lanes seen, 5 too slow, ...) say nothing about the lanes.
+LANES = {6: (True, False), 7: (False, True), 8: (True, True)}
+LANES.update({c: (True, False) for c in (9, 11, 13, 15, 22, 23)})     # moving left, or waiting to
+LANES.update({c: (False, True) for c in (10, 12, 14, 16, 24, 25)})    # the same to the right
+_road = {"t": 0.0, "m": 0.0}                         # makes the lane dashes move with the car
+
+
+def exit_text(s):
+    m = s.get("exit_m")
+    if m is None: return None
+    far_off = "%d m" % m if settings.metric(s) else "%d ft" % (round(m * 3.28084 / 50) * 50)
+    return {"L": "EXIT LEFT ", "R": "EXIT RIGHT "}.get(s.get("exit_side"), "ROAD SPLITS ") + far_off
+
+
+def render_autopilot(cv, s, p, now):
+    """What Autopilot tells us about the road: free lanes, cars in the blind spots and the next exit.
+    It does not know the cars ahead or the shape of the road: those are not on this connector."""
+    L = Layout(cv.w, cv.h); k = L.k; W, H = cv.w, cv.h
+    S = max(1, int(2 * k))
+    cv.rect(0, 0, W, H, BLACK)
+    fresh = now - s.get("t", -9) < 1.0
+    blink = (now % 0.8) < 0.5
+    ap = s.get("ap") if fresh else None
+    engaged = ap in (3, 4, 5, 6)
+    v = in_unit(s.get("ui_speed", s.get("speed_kph")), s) if fresh else None
+
+    # ---- top row: wheel, speed, limit
+    if engaged or ap == 2: cv.wheel(*L.at("wheel", "left", "top", 36, 34), k, engaged, s.get("steer", 0.0))
+    x, y = L.at("speed", "middle", "top", 0, 34)
+    cv.seg(str(max(0, round(v))) if v is not None else "--", x, y, 48 * k, WHITE)
+    sl = in_unit(s.get("speed_limit"), s) if fresh else None
+    if sl: cv.sign(*L.at("limit", "right", "top", 66, 12), k, str(round(sl)), (205, 0, 0) if v is not None and v > sl else BLACK)
+
+    # ---- the road, seen from behind the car. Lane edges at -3 -1 1 3 half lanes from the middle.
+    dt = min(0.5, max(0, now - _road["t"])); _road["t"] = now
+    _road["m"] = (_road["m"] + (s.get("speed_kph") or 0) / 3.6 * dt) % 12
+    side = LANES.get(s.get("lanes")) if fresh else None
+    left, right = side or (False, False)
+    cx, top = L.at("road", "middle", "top", 0, 68)
+    bottom = L.at("road", "middle", "bottom", 0, 208)[1]
+    own = BLUE if engaged else (150, 150, 150)
+    edges = [(-1, left or not side, own), (1, right or not side, own)]
+    if left: edges.append((-3, False, (130, 130, 130)))
+    if right: edges.append((3, False, (130, 130, 130)))
+    step, rows = max(1, int(2 * k)), bottom - top
+    y = top
+    while fresh and y < bottom:
+        f = (y - top) / rows                             # 0 far away, 1 at the bumper
+        half, t = (9 + 37 * f) * k, max(1, (1.5 + 3 * f) * k)
+        ahead = 14 / (f + 0.15)                          # rough distance, so far dashes look shorter
+        gap = (ahead + _road["m"]) % 12 > 6
+        for e, dashed, c in edges:
+            if not (dashed and gap): cv.rect(cx + e * half - t / 2, y, t, step, c)
+        y += step
+
+    # ---- cars: you in the middle, orange where the car sees somebody beside you
+    cy = bottom - 34 * k
+    if fresh:
+        lane = 2 * (9 + 37 * (cy - top) / rows) * k
+        cv.car(cx, cy, k, WHITE)
+        if s.get("blind_l"): cv.car(cx - lane, cy + 8 * k, k, ORANGE)
+        if s.get("blind_r"): cv.car(cx + lane, cy + 8 * k, k, ORANGE)
+        if blink and (s.get("left") or s.get("ap_blink") == "L"): cv.tri(*L.at("arrows", "left", "middle", 14, 130), 30 * k, True, GREEN)
+        if blink and (s.get("right") or s.get("ap_blink") == "R"): cv.tri(*L.at("arrows", "right", "middle", 44, 130), 30 * k, False, GREEN)
+
+    # ---- bottom line: warnings first, then parking, the next exit, then what Autopilot is doing
+    warn = warnings(s) if fresh else [("no CAN data", RED)]
+    near, out = (parking(s), exit_text(s)) if fresh else (None, None)
+    if near and not any(c == RED for _, c in warn): warn = [near]
+    if warn: txt, c = warn[int(now / 2) % len(warn)]
+    elif out: txt, c = out, WHITE
+    elif s.get("lanes") in (9, 10) and engaged: txt, c = "CHANGING LANE", BLUE
+    elif engaged: txt, c = ("HOLDING" if v == 0 else "AUTOPILOT ON"), BLUE
+    elif ap == 2: txt, c = "AUTOPILOT READY", DIM
+    else: txt, c = "AUTOPILOT OFF", DIM
+    x, y = L.at("line", "middle", "bottom", 0, 219)
+    cv.text(txt, x, y, S, c, "c")
+    if fresh and not side and s.get("gear") == "D":      # say so when the car gives no lane information
+        x, y = L.at("lanes", "left", "bottom", 8, 190)
+        cv.text("LANES", x, y, max(1, int(k)), DIM); cv.text("UNKNOWN", x, y + 9 * k, max(1, int(k)), DIM)
+    hands_on(cv, s, engaged and blink, k)
 
 
 def clock_text(utc, plus_min=0):

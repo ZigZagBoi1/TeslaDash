@@ -95,6 +95,9 @@ GPS is on the bus, so never share a raw recording. The TeslaDash drive log leave
 | ID | Signal | Bits | How it was checked |
 |---|---|---|---|
 | 0x238 | route is set | 29 | switched at the start and end of every route in the recordings |
+| 0x238 | distance to the next motorway exit | 32..36, 10 m steps, 30 and 31 = none | six countdowns matched the distance driven within about 20 m |
+| 0x238 | exit is on the left / right | 38 / 39 | right seen in the recordings, left never |
+| 0x39B | lanes free to move into | 46..50: 6 left, 7 right, 8 both, 1 none seen, 5 too slow | codes from the public layout, speeds in the recordings agree |
 | 0x3FD page 2 (bits 0..2) | minutes to the destination | 17..23 | counts down to 0 at arrival. The car's own estimate, it was off by up to 30 % |
 | 0x23E | distance to the nearest object, cm | 0..8, 500 = nothing | changes about 0.8 to 1 cm per cm rolled in reverse. Forward is less certain. Not checked with a tape measure |
 | 0x23E | which side | 32..33 | 1 front, 2 rear |
@@ -108,7 +111,6 @@ Good places to start if you want to add something. These come from my recordings
 | ID | Signal | Bits | Scale |
 |---|---|---|---|
 | 0x238 | motorway / road class | 37 / 3..5 | class 1 is the biggest road |
-| 0x238 | distance to the next motorway exit | 32..36 | 10 m steps, 30 and 31 = none |
 | 0x373 | compass heading | 8..23 | 0.0078125 degrees, only useful while moving |
 | 0x332 page 0 (bits 0..1) | battery cell temperature max, min | 16..23, 24..31 | 0.5 C, minus 40 |
 | 0x3D2 | lifetime energy out, in | 0..31, 32..63 | 0.001 kWh |

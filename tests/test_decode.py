@@ -23,6 +23,11 @@ class Decode(unittest.TestCase):
         self.assertEqual((st["nav"], st["nav_min"]), (True, 12))
         decode(0x3FD, frame((0, 1), (17, 99)), st); self.assertEqual(st["nav_min"], 12)
 
+    def test_lanes_and_exit(self):
+        st = {}; decode(0x39B, frame((0, 6), (46, 7)), st); self.assertEqual((st["ap"], st["lanes"]), (6, 7))
+        decode(0x238, frame((32, 24), (39, 1)), st); self.assertEqual((st["exit_m"], st["exit_side"]), (240, "R"))
+        decode(0x238, frame((32, 30)), st); self.assertIsNone(st["exit_m"])
+
     def test_parking(self):
         module._near.update({1: [], 2: []})
         st = {}; decode(0x23E, frame((0, 85), (32, 2)), st); decode(0x23E, frame((0, 120), (32, 2)), st)

@@ -23,6 +23,7 @@ class Boxes(F.Canvas):
     def text(self, *a): self._widget("text " + a[0], super().text, a)
     def seg(self, *a): self._widget("speed", super().seg, a)
     def tri(self, *a): self._widget("arrow", super().tri, a)
+    def car(self, *a): self._widget("car", super().car, a)
     def battery(self, *a): self._widget("battery", super().battery, a)
     def sign(self, *a): self._widget("sign", super().sign, a)
 
@@ -44,6 +45,28 @@ class Screen(unittest.TestCase):
             for a, b in itertools.combinations(cv.boxes, 2):
                 hit = a[1] < b[3] - 1 and b[1] < a[3] - 1 and a[2] < b[4] - 1 and b[2] < a[4] - 1
                 self.assertFalse(hit, (W, H, a, b))
+
+    def test_autopilot_page_fits(self):
+        now, page = 4000.1, ui.PAGES.index("AUTOPILOT")
+        for (W, H), lanes, out, speed in itertools.product(SIZES, (None, 1, 5, 6, 7, 8, 9, 31), (None, 290), (0, 188)):
+            ui.state.update(page=page, t=time.monotonic()); cv = Boxes(W, H, 16)
+            F.render(cv, dict(demo.state(3), t=now, lanes=lanes, exit_m=out, exit_side="R", ui_speed=speed, ap=1,
+                              blind_l=True, blind_r=True, left=False, right=False), now)
+            for n, x0, y0, x1, y1 in cv.boxes:
+                self.assertTrue(x0 >= -1 and y0 >= -1 and x1 <= W + 1 and y1 <= H + 1, (W, H, n))
+            for a, b in itertools.combinations(cv.boxes, 2):
+                hit = a[1] < b[3] - 1 and b[1] < a[3] - 1 and a[2] < b[4] - 1 and b[2] < a[4] - 1
+                self.assertFalse(hit, (W, H, a, b))
+
+    def test_autopilot_page_stays_until_swiped(self):
+        ui.state.update(page=ui.PAGES.index("AUTOPILOT"), t=time.monotonic() - 999); self.assertNotEqual(ui.page(), 0)
+        ui.state.update(page=ui.PAGES.index("CLIMATE"), t=time.monotonic() - 999); self.assertEqual(ui.page(), 0)
+        ui.swipe(-1); self.assertEqual(ui.PAGES[ui.page()], "AUTOPILOT")          # one swipe back from the speed
+
+    def test_exit_text(self):
+        self.assertEqual(F.exit_text({"exit_m": 240, "exit_side": "R"}), "EXIT RIGHT 240 m")
+        self.assertEqual(F.exit_text({"exit_m": 240, "exit_side": "R", "car_kmh": False}), "EXIT RIGHT 800 ft")
+        self.assertIsNone(F.exit_text({"exit_m": None}))
 
     def test_every_page_draws(self):
         for (W, H), page, bpp in itertools.product(SIZES, range(len(ui.PAGES)), (16, 24, 32)):

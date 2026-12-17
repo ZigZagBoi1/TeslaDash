@@ -42,6 +42,12 @@ Swipe sideways for the other pages. They go back to the speed by themselves.
 
 ![Climate, seats, car, trip, tires and health pages](docs/images/pages.png)
 
+One swipe back from the speed is the Autopilot page: which lanes are free to move into, cars in your
+blind spots, and the next motorway exit. The car only gives lanes above about 45 km/h, and the cars
+ahead of you are not on this connector.
+
+![Autopilot page with lanes, a car in the blind spot and an exit](docs/images/autopilot.png)
+
 <sub>Pictures made with the preview tool and made-up numbers.</sub>
 
 ![TeslaDash at a red light, showing D, the turn signal and Autopilot](docs/images/driving.png)
