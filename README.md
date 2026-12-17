@@ -54,13 +54,14 @@ Swipe sideways for the other pages. They go back to the speed by themselves.
 |---|---|---|
 | Raspberry Pi | Pi 2 Model B, used | about $15 |
 | Screen | Adafruit PiTFT 2.8 inch, resistive touch | |
-| Tesla to OBD2 cable | [this one](https://www.amazon.ca/dp/B0CC4T7XL1) | $28.19 |
-| OBD2 male plug with loose wires | [uxcell 16 pin pigtail, 30 cm](https://www.amazon.ca/dp/B07MQSZMWC) | |
-| USB to CAN adapter | [DSD TECH SH-C31A](https://www.amazon.ca/dp/B0CDGD1FSH) | |
+| Tesla to OBD2 cable | [this one](https://www.amazon.ca/dp/B0CC4T7XL1) | $29.33 |
+| OBD2 male plug with loose wires | [uxcell 16 pin pigtail, 30 cm](https://www.amazon.ca/dp/B07MQSZMWC) | $13.49 |
+| USB to CAN adapter | [DSD TECH SH-C31A](https://www.amazon.ca/dp/B0CDGD1FSH) | $24.99 |
 | USB extension cable | the one from my Logitech mouse, any will do | |
 | microSD card, micro USB cable | whatever you have | |
 
-Prices are in Canadian dollars, and the links are plain links. Look around for the Pi, people sell
+That's about $83 Canadian for the Pi and the three car parts, plus whatever screen you pick. The links are
+plain links, I don't earn anything from them. Look around for the Pi, people sell
 old ones dirt cheap.
 
 Only three wires get connected, and there's nothing to cut or solder in the car:
